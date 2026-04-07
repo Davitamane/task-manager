@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -12,8 +13,10 @@ class AuthController extends Controller
         return view('login');
     }
 
-    public function store(): RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse
     {
+        $request->validated();
+
         return redirect('/dashboard')->with('status', 'Logged in successfully.');
     }
 }
