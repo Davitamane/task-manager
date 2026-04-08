@@ -16,10 +16,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'davitar',
+        User::query()->updateOrCreate([
             'email' => 'davita@gmail.com',
+        ], [
+            'name' => 'davitar',
             'password' => Hash::make('davita'),
         ]);
+
+        $this->call(TaskSeeder::class);
     }
 }

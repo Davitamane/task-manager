@@ -74,6 +74,7 @@ return [
         'profile_updated' => 'Profile updated successfully.',
         'task_created' => 'Task created successfully.',
         'task_updated' => 'Task updated successfully.',
+        'old_tasks_deleted' => ':count old task(s) deleted.',
     ],
     'validation' => [
         'title_en_required' => 'Task name in English is required.',

@@ -32,7 +32,8 @@ class TaskController extends Controller
         $tasks = $tasksQuery
             ->orderBy($sort, $direction)
             ->orderByDesc('id')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('dashboard', compact('tasks', 'sort', 'direction'));
     }
@@ -88,5 +89,17 @@ class TaskController extends Controller
         ]);
 
         return redirect('/dashboard/' . $task->id)->with('status', __('app.status.task_updated'));
+    }
+
+    public function deleteOld(): RedirectResponse
+    {
+        $deletedCount = Task::query()
+            ->whereDate('due_date', '<', now()->toDateString())
+            ->delete();
+
+        return redirect()->route('dashboard')->with(
+            'status',
+            __('app.status.old_tasks_deleted', ['count' => $deletedCount])
+        );
     }
 }

@@ -8,10 +8,13 @@
             <h1 class="text-[40px] font-bold uppercase tracking-[-0.5px] text-[#2f3640]">{{ __('app.dashboard.title') }}</h1>
         </div>
         <div class="flex items-center gap-3">
-            <button type="button"
-                class="inline-flex items-center gap-2 rounded-[10px] border border-[#4e8fe7] px-6 py-2 text-[13px] font-semibold uppercase tracking-[0.6px] text-[#4e8fe7]">
-                {{ __('app.dashboard.delete_old_tasks') }}
-            </button>
+            <form method="POST" action="{{ route('tasks.delete-old') }}">
+                @csrf
+                <button type="submit"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#4e8fe7] px-6 py-2 text-[13px] font-semibold uppercase tracking-[0.6px] text-[#4e8fe7]">
+                    {{ __('app.dashboard.delete_old_tasks') }}
+                </button>
+            </form>
             <a href="{{ url('/create') }}"
                 class="inline-flex items-center gap-2 rounded-[10px] bg-[#4e8fe7] px-6 py-2 text-[13px] font-semibold uppercase tracking-[0.6px] text-white">
                 <img src="{{ asset('images/plus-circle.svg') }}" alt="" aria-hidden="true" class="h-[14px] w-[14px]">
@@ -79,7 +82,7 @@
                         <td class="py-5 pr-4">
                             {{ optional($task->created_at)->format('d/m/Y') }}
                         </td>
-                        <td class="py-5 pr-4 {{ optional($task->due_date)->isPast() ? 'text-red-500' : '' }}">
+                        <td class="py-5 pr-4 {{ optional($task->due_date)->lt(today()) ? 'text-red-500' : '' }}">
                             {{ optional($task->due_date)->format('d/m/Y') }}
                         </td>
                         <td class="py-5">
@@ -100,4 +103,10 @@
             </tbody>
         </table>
     </div>
+
+    @if (method_exists($tasks, 'links'))
+        <div class="mt-10 flex justify-center">
+            {{ $tasks->onEachSide(1)->links('components.pagination.numeric') }}
+        </div>
+    @endif
 @endsection

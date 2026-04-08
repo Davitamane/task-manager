@@ -15,6 +15,7 @@ Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch
 
 Route::get('/dashboard', [TaskController::class, 'index'])->name('dashboard');
 Route::post('/dashboard', [TaskController::class, 'store'])->name('tasks.store');
+Route::post('/dashboard/delete-old', [TaskController::class, 'deleteOld'])->name('tasks.delete-old');
 Route::get('/dashboard/{task}', [TaskController::class, 'show'])->name('tasks.show');
 Route::get('/dashboard/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
 Route::put('/dashboard/{task}', [TaskController::class, 'update'])->name('tasks.update');
