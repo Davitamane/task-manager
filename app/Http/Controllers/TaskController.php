@@ -91,6 +91,13 @@ class TaskController extends Controller
         return redirect('/dashboard/' . $task->id)->with('status', __('app.status.task_updated'));
     }
 
+    public function destroy(Task $task): RedirectResponse
+    {
+        $task->delete();
+
+        return redirect()->route('dashboard')->with('status', __('app.status.task_deleted'));
+    }
+
     public function deleteOld(): RedirectResponse
     {
         $deletedCount = Task::query()

@@ -87,7 +87,11 @@
                         </td>
                         <td class="py-5">
                             <div class="flex items-center gap-5 text-[14px] text-[#2f3640]">
-                                <button type="button" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.delete') }}</button>
+                                <form method="POST" action="{{ route('tasks.destroy', $task->id) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="cursor-pointer underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.delete') }}</button>
+                                </form>
                                 <a href="{{ route('tasks.edit', $task->id) }}" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.edit') }}</a>
                                 <a href="{{ route('tasks.show', $task->id) }}" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.show') }}</a>
                             </div>

@@ -38,6 +38,7 @@ return [
         'edit_task' => 'Edit Task',
         'title' => 'Title',
         'description' => 'Description',
+        'created_date' => 'Created date',
         'due_date' => 'Due Date',
         'not_found' => 'Task not found.',
     ],
@@ -74,6 +75,7 @@ return [
         'profile_updated' => 'Profile updated successfully.',
         'task_created' => 'Task created successfully.',
         'task_updated' => 'Task updated successfully.',
+        'task_deleted' => 'Task deleted successfully.',
         'old_tasks_deleted' => ':count old task(s) deleted.',
     ],
     'validation' => [

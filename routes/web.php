@@ -19,6 +19,7 @@ Route::post('/dashboard/delete-old', [TaskController::class, 'deleteOld'])->name
 Route::get('/dashboard/{task}', [TaskController::class, 'show'])->name('tasks.show');
 Route::get('/dashboard/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
 Route::put('/dashboard/{task}', [TaskController::class, 'update'])->name('tasks.update');
+Route::delete('/dashboard/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 Route::get('/create', [TaskController::class, 'create'])->name('tasks.create');
 
 Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
