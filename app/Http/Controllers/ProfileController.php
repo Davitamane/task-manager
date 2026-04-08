@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -13,14 +13,10 @@ class ProfileController extends Controller
         return view('profile');
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-        ]);
+        $request->validated();
 
-        return redirect('/profile')->with('status', 'Profile updated successfully.');
+        return redirect('/profile')->with('status', __('app.status.profile_updated'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -9,11 +10,31 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $tasks = Task::query()->latest()->get();
+        $sort = $request->query('sort', 'created_at');
+        $direction = $request->query('dir', 'desc');
 
-        return view('dashboard', compact('tasks'));
+        if (! in_array($sort, ['created_at', 'due_date'], true)) {
+            $sort = 'created_at';
+        }
+
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'desc';
+        }
+
+        $tasksQuery = Task::query();
+
+        if ($request->boolean('due')) {
+            $tasksQuery->whereDate('due_date', '<', now()->toDateString());
+        }
+
+        $tasks = $tasksQuery
+            ->orderBy($sort, $direction)
+            ->orderByDesc('id')
+            ->get();
+
+        return view('dashboard', compact('tasks', 'sort', 'direction'));
     }
 
     public function create(): View
@@ -21,21 +42,23 @@ class TaskController extends Controller
         return view('create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(TaskRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title.en' => ['required', 'string', 'max:255'],
-            'description.en' => ['nullable', 'string'],
-            'due_date' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         $task = Task::create([
-            'title' => ['en' => $data['title']['en']],
-            'description' => ['en' => $data['description']['en'] ?? null],
+            'title' => [
+                'en' => $data['title']['en'],
+                'ka' => $data['title']['ka'] ?? null,
+            ],
+            'description' => [
+                'en' => $data['description']['en'] ?? null,
+                'ka' => $data['description']['ka'] ?? null,
+            ],
             'due_date' => $data['due_date'] ?? null,
         ]);
 
-        return redirect('/dashboard/' . $task->id)->with('status', 'Task created successfully.');
+        return redirect('/dashboard/' . $task->id)->with('status', __('app.status.task_created'));
     }
 
     public function show(Task $task): View
@@ -48,20 +71,22 @@ class TaskController extends Controller
         return view('task-edit', compact('task'));
     }
 
-    public function update(Request $request, Task $task): RedirectResponse
+    public function update(TaskRequest $request, Task $task): RedirectResponse
     {
-        $data = $request->validate([
-            'title.en' => ['required', 'string', 'max:255'],
-            'description.en' => ['nullable', 'string'],
-            'due_date' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         $task->update([
-            'title' => ['en' => $data['title']['en']],
-            'description' => ['en' => $data['description']['en'] ?? null],
+            'title' => [
+                'en' => $data['title']['en'],
+                'ka' => $data['title']['ka'] ?? data_get($task->title, 'ka'),
+            ],
+            'description' => [
+                'en' => $data['description']['en'] ?? null,
+                'ka' => $data['description']['ka'] ?? data_get($task->description, 'ka'),
+            ],
             'due_date' => $data['due_date'] ?? null,
         ]);
 
-        return redirect('/dashboard/' . $task->id)->with('status', 'Task updated successfully.');
+        return redirect('/dashboard/' . $task->id)->with('status', __('app.status.task_updated'));
     }
 }

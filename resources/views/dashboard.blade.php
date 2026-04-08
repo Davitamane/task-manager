@@ -1,40 +1,99 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', __('app.dashboard.title'))
 
 @section('content')
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-7 flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-semibold">Dashboard</h1>
-            <p class="text-sm text-gray-600">All tasks in one place.</p>
+            <h1 class="text-[40px] font-bold uppercase tracking-[-0.5px] text-[#2f3640]">{{ __('app.dashboard.title') }}</h1>
         </div>
-        <a href="{{ url('/create') }}" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white">
-            Create New Task
-        </a>
+        <div class="flex items-center gap-3">
+            <button type="button"
+                class="inline-flex items-center gap-2 rounded-[10px] border border-[#4e8fe7] px-6 py-2 text-[13px] font-semibold uppercase tracking-[0.6px] text-[#4e8fe7]">
+                {{ __('app.dashboard.delete_old_tasks') }}
+            </button>
+            <a href="{{ url('/create') }}"
+                class="inline-flex items-center gap-2 rounded-[10px] bg-[#4e8fe7] px-6 py-2 text-[13px] font-semibold uppercase tracking-[0.6px] text-white">
+                <img src="{{ asset('images/plus-circle.svg') }}" alt="" aria-hidden="true" class="h-[14px] w-[14px]">
+                {{ __('app.dashboard.add_task') }}
+            </a>
+        </div>
     </div>
 
-    <div class="overflow-hidden rounded-lg bg-white shadow">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">Task</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">Due Date</th>
-                    <th class="px-4 py-3"></th>
+    <div class="overflow-hidden rounded-[8px]">
+        <table class="w-full border-separate border-spacing-y-0 text-[14px] text-[#6c7480]">
+            <thead>
+                <tr class="text-left text-[18px] font-semibold text-[#2f3640]">
+                    <th class="border-b border-[#dde1e7] pb-4 pr-4">{{ __('app.dashboard.table.task_name') }}</th>
+                    <th class="border-b border-[#dde1e7] pb-4 pr-4">{{ __('app.dashboard.table.description') }}</th>
+                    <th class="border-b border-[#dde1e7] pb-4 pr-4">
+                        <div class="flex items-center gap-1">
+                            <span>{{ __('app.dashboard.table.created_at') }}</span>
+                            <div class="flex flex-col gap-0 leading-none">
+                                <a
+                                    href="{{ route('dashboard', array_merge(request()->query(), ['sort' => 'created_at', 'dir' => 'asc'])) }}"
+                                    class="block p-0 {{ ($sort ?? 'created_at') === 'created_at' && ($direction ?? 'desc') === 'asc' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }}"
+                                >
+                                    <img src="{{ asset('images/arrowUp.svg') }}" alt="{{ __('app.dashboard.sort.created_at_asc') }}" class="h-[10px] w-[10px]">
+                                </a>
+                                <a
+                                    href="{{ route('dashboard', array_merge(request()->query(), ['sort' => 'created_at', 'dir' => 'desc'])) }}"
+                                    class="block p-0 {{ ($sort ?? 'created_at') === 'created_at' && ($direction ?? 'desc') === 'desc' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }}"
+                                >
+                                    <img src="{{ asset('images/arrowDown.svg') }}" alt="{{ __('app.dashboard.sort.created_at_desc') }}" class="h-[10px] w-[10px]">
+                                </a>
+                            </div>
+                        </div>
+                    </th>
+                    <th class="border-b border-[#dde1e7] pb-4 pr-4">
+                        <div class="flex items-center gap-1">
+                            <span>{{ __('app.dashboard.table.due_date') }}</span>
+                            <div class="flex flex-col gap-0 leading-none">
+                                <a
+                                    href="{{ route('dashboard', array_merge(request()->query(), ['sort' => 'due_date', 'dir' => 'asc'])) }}"
+                                    class="block p-0 {{ ($sort ?? 'created_at') === 'due_date' && ($direction ?? 'desc') === 'asc' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }}"
+                                >
+                                    <img src="{{ asset('images/arrowUp.svg') }}" alt="{{ __('app.dashboard.sort.due_date_asc') }}" class="h-[10px] w-[10px]">
+                                </a>
+                                <a
+                                    href="{{ route('dashboard', array_merge(request()->query(), ['sort' => 'due_date', 'dir' => 'desc'])) }}"
+                                    class="block p-0 {{ ($sort ?? 'created_at') === 'due_date' && ($direction ?? 'desc') === 'desc' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }}"
+                                >
+                                    <img src="{{ asset('images/arrowDown.svg') }}" alt="{{ __('app.dashboard.sort.due_date_desc') }}" class="h-[10px] w-[10px]">
+                                </a>
+                            </div>
+                        </div>
+                    </th>
+                    <th class="border-b border-[#dde1e7] pb-4">{{ __('app.dashboard.table.actions') }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody>
                 @forelse ($tasks ?? [] as $task)
-                    <tr>
-                        <td class="px-4 py-3">{{ data_get($task->title, app()->getLocale(), $task->title) }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-600">{{ optional($task->due_date)->format('Y-m-d') }}</td>
-                        <td class="px-4 py-3 text-right">
-                            <a href="{{ url('/dashboard/' . $task->id) }}" class="text-blue-700 hover:underline">View</a>
+                    <tr class="text-[14px] text-[#6c7480]">
+                        <td class="py-5 pr-4">
+                            {{ data_get($task->title, app()->getLocale(), $task->title) }}
+                        </td>
+                        <td class="max-w-[380px] truncate py-5 pr-4">
+                            {{ data_get($task->description, app()->getLocale(), $task->description) }}
+                        </td>
+                        <td class="py-5 pr-4">
+                            {{ optional($task->created_at)->format('d/m/Y') }}
+                        </td>
+                        <td class="py-5 pr-4 {{ optional($task->due_date)->isPast() ? 'text-red-500' : '' }}">
+                            {{ optional($task->due_date)->format('d/m/Y') }}
+                        </td>
+                        <td class="py-5">
+                            <div class="flex items-center gap-5 text-[14px] text-[#2f3640]">
+                                <button type="button" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.delete') }}</button>
+                                <a href="{{ route('tasks.edit', $task->id) }}" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.edit') }}</a>
+                                <a href="{{ route('tasks.show', $task->id) }}" class="underline hover:text-[#4e8fe7]">{{ __('app.dashboard.actions.show') }}</a>
+                            </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" class="px-4 py-6 text-center text-sm text-gray-600">
-                            No tasks yet. Create your first one.
+                        <td colspan="5" class="py-10 text-center text-sm text-[#7b828d]">
+                            {{ __('app.dashboard.empty') }}
                         </td>
                     </tr>
                 @endforelse

@@ -10,6 +10,13 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function redirectRoot(): RedirectResponse
+    {
+        return Auth::check()
+            ? redirect()->route('dashboard')
+            : redirect()->route('login');
+    }
+
     public function create(): View
     {
         return view('login');
@@ -27,6 +34,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect('/dashboard')->with('status', 'Logged in successfully.');
+        return redirect('/dashboard')->with('status', __('app.status.logged_in'));
+    }
+
+    public function destroy(): RedirectResponse
+    {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect('/login')->with('status', __('app.status.logged_out'));
     }
 }
