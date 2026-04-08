@@ -1,58 +1,134 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Task Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Simple Laravel 13 task manager with authentication, multilingual task fields (English/Georgian), sorting/filtering, and old-task cleanup.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Email/password authentication with session login/logout
+- Task CRUD (create, list, details, edit, delete)
+- Multilingual fields for `title` and `description` (`en`, `ka`)
+- Sorting by `created_at` or `due_date`
+- Filter to view overdue tasks
+- One-click delete for old tasks (`due_date` before today)
+- Locale switching endpoint for UI language
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP `^8.3`
+- Laravel `^13.0`
+- Vite + Tailwind CSS 4
+- SQLite/MySQL/PostgreSQL (Laravel-supported databases)
+- `spatie/laravel-translatable` for translatable task fields
 
-## Learning Laravel
+## Project Structure
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- `app/Http/Controllers/AuthController.php` - login/logout flow
+- `app/Http/Controllers/TaskController.php` - task CRUD and filtering/sorting
+- `app/Http/Requests/` - request validation (`LoginRequest`, `TaskRequest`)
+- `app/Models/Task.php` - task model with casted translatable arrays
+- `routes/web.php` - web routes and middleware groups
+- `database/seeders/` - demo user and seeded task data
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Prerequisites
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3+
+- Composer
+- Node.js 20+ and npm
+- A database configured in `.env`
 
-## Agentic Development
+## Installation
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1) Clone repository and enter the project:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <your-repo-url>
+cd task-manager
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2) Install dependencies:
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3) Create environment file and app key:
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4) Configure database in `.env`, then run migrations and seeders:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+5) Start development servers:
+
+```bash
+composer run dev
+```
+
+This starts Laravel, queue listener, pail logs, and Vite concurrently.
+
+## Quick Setup (Single Command)
+
+You can also run the predefined setup script:
+
+```bash
+composer run setup
+```
+
+## Default Seeded User
+
+After running `php artisan migrate --seed`, you can log in with:
+
+- Email: `davita@gmail.com`
+- Password: `davita`
+
+## Useful Commands
+
+- Run tests:
+
+```bash
+composer run test
+```
+
+- Build frontend assets:
+
+```bash
+npm run build
+```
+
+- Start Laravel only:
+
+```bash
+php artisan serve
+```
+
+## Main Routes
+
+- `GET /` - redirects to login or dashboard
+- `GET /login` / `POST /login` - authentication
+- `POST /logout` - logout
+- `GET /dashboard` - list tasks
+- `POST /dashboard` - create task
+- `POST /dashboard/delete-old` - remove overdue tasks
+- `GET /dashboard/{task}` - show task
+- `GET /dashboard/{task}/edit` - edit form
+- `PUT /dashboard/{task}` - update task
+- `DELETE /dashboard/{task}` - delete task
+- `POST /locale` - switch locale
+
+## Notes
+
+- Task validation enforces language-specific character rules:
+  - English fields accept Latin letters/numbers/punctuation
+  - Georgian fields accept Georgian letters/numbers/punctuation
+- Task list pagination is set to 10 items per page.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is licensed under the [MIT license](https://opensource.org/licenses/MIT).
