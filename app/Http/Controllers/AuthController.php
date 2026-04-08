@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -15,7 +17,15 @@ class AuthController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->validated();
+        $credentials = $request->validated();
+
+        if (! Auth::attempt($credentials)) {
+            throw ValidationException::withMessages([
+                'email' => __('login.validation.credentials'),
+            ]);
+        }
+
+        $request->session()->regenerate();
 
         return redirect('/dashboard')->with('status', 'Logged in successfully.');
     }

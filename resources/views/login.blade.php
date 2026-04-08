@@ -22,10 +22,10 @@
                     </div>
                     <p class="mb-7 text-sm text-[#6b6f75]">{{ __('login.subtitle') }}</p>
 
-                    <form method="POST" action="{{ route('login.submit') }}" class="space-y-3.5">
+                    <form method="POST" action="{{ route('login.submit') }}" class="space-y-3.5" novalidate>
                         @csrf
                         <div>
-                            <input id="email" name="email" type="email" placeholder="{{ __('login.email') }}" value="{{ old('email') }}" required autofocus
+                            <input id="email" name="email" type="text" placeholder="{{ __('login.email') }}" value="{{ old('email') }}" autofocus
                                 class="h-12 w-full rounded-[10px] border bg-[#e8eaed] px-3.5 text-sm outline-none transition focus:bg-[#f4f7fc] {{ $errors->has('email') ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-transparent focus:border-[#5794e5]' }}">
                             @error('email')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -33,7 +33,7 @@
                         </div>
 
                         <div class="relative">
-                            <input id="password" name="password" type="password" placeholder="{{ __('login.password') }}" required
+                            <input id="password" name="password" type="password" placeholder="{{ __('login.password') }}"
                                 class="h-12 w-full rounded-[10px] border bg-[#e8eaed] px-3.5 pr-11 text-sm outline-none transition focus:bg-[#f4f7fc] {{ $errors->has('password') ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-transparent focus:border-[#5794e5]' }}">
                             <button id="toggle-password" type="button" aria-label="Toggle password visibility" aria-pressed="false"
                                 class="absolute right-3.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#2f363d] transition hover:opacity-75 focus:outline-none focus:ring-2 focus:ring-[#5794e5]/50">
