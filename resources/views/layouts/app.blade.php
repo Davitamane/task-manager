@@ -13,7 +13,7 @@
         <aside class="flex w-[156px] shrink-0 flex-col items-center rounded-[10px] bg-[#F6F8FA] py-5">
             <div class="mb-10 h-12 w-12 overflow-hidden rounded-full bg-[#d9dde3]">
                 <img
-                    src="{{ asset('images/default-avatar.png') }}"
+                    src="{{ auth()->user()?->avatar ? asset('storage/' . auth()->user()->avatar) : asset('images/default-avatar.png') }}"
                     alt="{{ __('app.nav.avatar_alt') }}"
                     class="h-full w-full object-cover"
                     onerror="this.style.display='none'; this.parentElement.classList.add('flex','items-center','justify-center','text-[#5f6875]','font-semibold'); this.parentElement.textContent='U';"
